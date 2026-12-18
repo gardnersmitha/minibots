@@ -1,0 +1,72 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>minibots</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf9f4;color:#21261f;font:16px Arial,sans-serif}main,header{width:min(1130px,92%);margin:auto}header,nav,.brand,footer{display:flex;align-items:center;justify-content:space-between}header{height:84px;border-bottom:1px solid #deded5}.brand{font:bold 24px Georgia;letter-spacing:-1px;gap:9px}button,a,input{font:inherit;color:inherit}button,a{cursor:pointer;text-decoration:none;border:0;background:none}header button{font-size:14px;display:flex;gap:8px;align-items:center}header span{border:1.4px solid;border-radius:50%;width:18px;height:18px}section{text-align:center;padding:54px 0 46px}h1,h2,h3,p{margin:0}h1{font:normal clamp(46px,5.5vw,80px)/1.05 Georgia;letter-spacing:-.055em}em{color:#257557}section p{margin-top:17px;color:#60645e;font-size:18px;line-height:1.5}nav{margin-bottom:20px}h2{font:600 19px Arial;letter-spacing:-.5px}small{font:13px Arial;color:#686d64}h2 small{background:#eeeee6;border-radius:20px;padding:4px 9px;margin-left:5px}label{display:flex;align-items:center;border:1px solid #dadbd3;border-radius:50px;padding:10px 15px;gap:9px;background:white}input{border:0;background:none;outline:none;width:165px;font-size:14px;min-width:0}label:focus-within{outline:2px solid #287655}#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}.card{border:1px solid #e1e1d9;background:white;border-radius:23px;padding:24px 16px 17px;transition:.2s;box-shadow:0 2px 3px #25231005}.card:hover{transform:translateY(-4px);box-shadow:0 7px 16px #2523100c;border-color:#adc7b6}.avatar{display:block;width:104px;margin:0 auto 15px;border-radius:50%}h3{font:normal 29px Georgia;letter-spacing:-1px}.role{display:block;color:#676962;font-size:14px;margin:6px 0 21px}.action,.primary{border-radius:40px;display:flex;align-items:center;justify-content:center;gap:7px;background:#edf5ee;color:#236446;font-size:14px;font-weight:600;padding:12px 0}.card:hover .action,.primary{background:#216748;color:white}footer{padding:32px 0;color:#696c64;font-size:13px}dialog{border:0;border-radius:26px;color:inherit;padding:32px;width:min(400px,94%);text-align:center}dialog::backdrop{background:#14241966}#close{position:absolute;right:15px;top:12px;font-size:26px}dialog p{line-height:1.55;margin:14px 0}dialog small{display:block;margin:14px 0;line-height:1.5}.primary{width:100%;margin:10px auto}.bubble{border-radius:18px;background:#eee;padding:10px 14px;text-align:left;width:fit-content;max-width:90%;margin:8px 0;overflow-wrap:anywhere;line-height:1.4}.me{margin-left:auto;background:#227654;color:white}form{display:flex;border:1px solid #ccc;padding:10px;border-radius:24px}form input{flex:1}#log{max-height:30vh;overflow:auto}.sample{color:#216748;border:1px solid #216748;border-radius:24px;padding:11px 16px}
+@media(max-width:990px){#grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:650px){#grid{grid-template-columns:repeat(2,1fr);gap:10px}.brand{font-size:20px}header{height:68px}section{padding:38px 0}section p{font-size:16px}.card{padding:18px 7px 10px}.avatar{width:86px}.action,.role{font-size:13px}input{width:105px}h2{font-size:17px}label{padding:9px}footer{display:block}}
+</style>
+<header><div class=brand><svg width="35" height="36" viewBox="0 0 36 36"><path fill="#237551" d="M6 28Q-6 8 12 3C36-5 45 31 19 32L4 35Z"/><path fill="white" d="M18 6Q19 16 29 17Q19 18 18 28Q17 18 7 17Q17 16 18 6"/></svg>minibots</div><button id=help><span>?</span>How it works</button></header>
+<main><section><h1>Meet your <em>minibots.</em></h1><p>AI assistants for everyday life. Pick a minibot and save their contact.</p></section>
+<nav><h2>All minibots <small id=count>10</small></h2><label><svg width="17" height="17" fill="none" stroke="#666" stroke-width="1.6"><circle cx="7" cy="7" r="5.6"/><path d="M11 11l5 5"/></svg><input type=search id=query placeholder="Search minibots" aria-label="Search minibots"></label></nav>
+<div id=grid></div><footer id=status></footer></main>
+<dialog id=modal><button id=close aria-label="Close">×</button><div id=content></div></dialog>
+<script type=module>
+const $=id=>document.getElementById(id)
+const data=await (await fetch('./minibots.json')).json()
+const {numbers,live}=await fetch('./config').then(r=>r.json()).catch(()=>({numbers:[],live:false}))
+const shapes=[
+'<circle r="32" fill="#6ec4ff"/><path fill="#92d978" d="M-30 -11Q-24 -29 -5 -31L-2 -23Q-22 -20 -17 -10L-25 0ZM17 26Q8 15 22 12L31 7Q29 19 17 26Z"/><ellipse rx="47" ry="12" transform="rotate(-26)" fill="none" stroke-dasharray="71 161" stroke-width="3"/>',
+'<path fill="#499c52" d="M0 -24Q8 -48 30 -39Q23 -22 0 -24Z"/><ellipse cy="4" rx="27" ry="33" fill="#a6c84f"/>',
+'<path fill="#ff7991" d="M0 35C-68 -6 -24 -51 0 -22C24 -51 68 -6 0 35Z"/>',
+'<path fill="#9986ef" d="M-30 -17Q-45 -34 -23 -38L-12 -28M30 -17Q45 -34 23 -38L12 -28"/><path d="M-18 24l-7 12M18 24l7 12"/><circle r="31" fill="#a699fa"/><circle r="25" fill="#fff9dc"/><path d="M0 -17V-9L9 -13"/>',
+'<path fill="#ffc436" d="M-7 -31Q0 -47 7 -31L14 -17L32 -15Q46 -13 34 -2L21 10L24 28Q26 40 13 33L0 26L-13 33Q-26 40 -24 28L-21 10L-34 -2Q-46 -13 -32 -15L-14 -17Z"/>',
+'<path fill="#fff3cb" d="M-29 -12Q-43 -26 -25 -28Q-23 -41 -10 -34Q0 -46 10 -34Q25 -40 26 -26Q42 -25 29 -12Z"/><path fill="#ff725d" d="M-31 -15H31L23 34H-23Z"/><path stroke="white" stroke-width="6" d="M-23 -11L-17 30M23 -11L17 30"/>',
+'<path fill="#fb644a" d="M0 -23C48 -38 43 39 0 31C-43 39 -48 -38 0 -23Z"/><path fill="#5baf56" d="M0 -24L-6 -39L1 -40L4 -26L21 -30L9 -20L16 -13L0 -18L-17 -13L-10 -22L-21 -30Z"/>',
+'<rect x="-26" y="-15" width="52" height="47" rx="5" fill="#ffbd65"/><path fill="#479e90" d="M-37 -9L0 -40L37 -9L31 -2L0 -26L-31 -2Z"/>',
+'<circle r="35" fill="#efa132"/><circle r="30" cy="-3" fill="#ffda53"/><path d="M-18 -18L-12 -22M-22 -10L-21 -12" stroke="white" stroke-width="4"/>',
+'<path fill="#b29df7" d="M8 -35C-49 -42 -47 40 4 34Q28 33 36 9Q2 17 8 -35Z"/><path fill="#ffda57" d="M26 -34L30 -24L39 -20L30 -16L26 -6L22 -16L13 -20L22 -24Z"/>']
+function avatar(i){return '<svg class="avatar" style="background:'+data[i][2]+'" viewBox="-55 -55 110 110"><g stroke="#20221f" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" transform="rotate('+(i%2?6:-6)+')">'+shapes[i]+'<g transform="translate('+(i===9?'-10 3':'0 4')+')"><ellipse cx="-9" cy="-4" rx="1.4" ry="3"/><ellipse cx="9" cy="-4" rx="1.4" ry="3"/><path d="M-5 4Q0 11 5 4" fill="none"/></g></g></svg>'}
+function render(){
+ $('grid').replaceChildren()
+ data.forEach(([name,role,,bio],i)=>{
+ if(!(name+' '+role+' '+bio).toLowerCase().includes($('query').value.trim().toLowerCase()))return
+ const b=document.createElement('button')
+ b.className='card'
+ b.innerHTML=avatar(i)+'<h3>'+name+'</h3><span class=role>'+role+'</span><span class=action><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="5" r="3"/><path d="M1 15Q1 9 6 10Q11 9 11 15M14 5v6M11 8h6"/></svg>View contact</span>'
+ b.onclick=()=>show(i)
+ $('grid').append(b)
+ })
+ $('count').textContent=$('grid').childElementCount
+ if(!$('grid').childElementCount)$('grid').textContent='No matches. Try a name or specialty.'
+}
+$('query').oninput=render
+$('status').textContent=(live?'Self-hosted chat':'Prototype · Scripted conversations')+(numbers.some(Boolean)?'':' · Phone numbers pending')
+$('close').onclick=()=>$('modal').close()
+$('help').onclick=()=>{
+ $('content').innerHTML='<h3>How it works</h3><p>Choose a minibot and tap Add to Contacts. On iPhone, open the downloaded card and choose Create New Contact.</p><p>Once a number is connected, tap Text to open Messages. Group texting depends on your carrier and messaging provider.</p><small>Cards without a connected number save just the profile. '+(live?'Chat uses the configured model server.':'Try a scripted exchange on any profile.')+'</small>'
+ $('modal').showModal()
+}
+let url
+function show(i){
+ const [name,role,,bio,prompt,answer]=data[i],phone=numbers[i]
+ if(url)URL.revokeObjectURL(url)
+ url=URL.createObjectURL(new Blob([['BEGIN:VCARD','VERSION:3.0','N:;'+name+';;;','FN:'+name,'ORG:minibots','TITLE:'+role,...phone?['TEL;TYPE=CELL:'+phone]:[],'END:VCARD',''].join('\r\n')],{type:'text/vcard'}))
+ $('content').innerHTML=avatar(i)+'<h3>'+name+'</h3><small>'+role+'</small><p>'+bio+'</p><a class=primary download="'+name+'.vcf" href="'+url+'">Add to Contacts</a>'+(phone?'<a class=primary href="sms:'+phone+'">Text '+name+' · '+phone+'</a>':'<small>Profile only · No phone number connected</small>')+'<div id=log aria-live=polite></div>'+(live?'<form><input required maxlength=1500 placeholder="Message '+name+'"><button>Send</button></form>':'<small>Try a scripted text</small><button class=sample>'+prompt+'</button>')
+ $('modal').showModal()
+ const log=$('log'),history=[]
+ function bubble(t,me=false){const el=document.createElement('div');el.className='bubble'+(me?' me':'');el.textContent=t;log.append(el);log.scrollTop=log.scrollHeight;return el}
+ if(!live){document.querySelector('.sample').onclick=e=>{e.target.remove();bubble(prompt,true);bubble(answer)};return}
+ const form=document.querySelector('form'),input=form.querySelector('input')
+ form.onsubmit=async e=>{
+ e.preventDefault()
+ if(input.disabled||!input.value.trim())return
+ history.push(input.value);bubble(input.value,true);input.value='';input.disabled=true
+ const pending=bubble('…')
+ try{
+ const r=await fetch('./chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:i,history:history.slice(-11)})})
+ if(!r.ok)throw Error()
+ const {reply}=await r.json();history.push(reply);pending.textContent=reply
+ }catch{input.value=history.pop();pending.textContent='Model unavailable. Try again.'}
+ input.disabled=false;log.scrollTop=log.scrollHeight
+ }
+}
+render()
+</script></html>
